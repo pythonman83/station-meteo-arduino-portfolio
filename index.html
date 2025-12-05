@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <!-- ==================== SEO ESSENTIEL ==================== -->
+<meta name="description" content="WeatherNode est une station météo Arduino connectée avec affichage en temps réel de la température, humidité, pression et luminosité. Interface moderne, éducative et professionnelle.">
+<meta name="keywords" content="Station météo Arduino, Arduino Uno, Weather station, capteurs DHT22, BMP280, LCD 20x4, projet Arduino, météo connectée, IoT, électronique, dashboard météo">
+<meta name="author" content="MODE 83 - Formation REMN">
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://www.ton-site.fr/weathernode">
+
+<!-- ==================== OPEN GRAPH (FACEBOOK / LINKEDIN) ==================== -->
+<meta property="og:title" content="WeatherNode – Station météo Arduino connectée">
+<meta property="og:description" content="Projet complet de station météo Arduino avec capteurs, graphiques, historique des données et interface moderne.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.ton-site.fr/weathernode">
+<meta property="og:image" content="https://www.ton-site.fr/assets/weathernode-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+
+<!-- ==================== TWITTER CARD ==================== -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WeatherNode – Station météo Arduino connectée">
+<meta name="twitter:description" content="Dashboard météo Arduino en temps réel avec LCD, graphiques, alertes et historique.">
+<meta name="twitter:image" content="https://www.ton-site.fr/assets/weathernode-preview.jpg">
+
+<!-- ==================== PWA & MOBILE ==================== -->
+<meta name="theme-color" content="#00979D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WeatherNode">
+
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- ==================== PERFORMANCE SEO ==================== -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+    <title>Station météo Arduino • WeatherNode</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* ========================================
+           VARIABLES CSS - THÈME ARDUINO/TECH
+           ======================================== */
+        :root {
+            /* Couleurs Arduino */
+            --arduino-teal: #00979D;
+            --arduino-teal-dark: #007378;
+            --arduino-teal-light: #00b4b8;
+            --arduino-orange: #E47128;
+            --arduino-yellow: #F5A623;
+            
+            /* Couleurs de fond */
+            --bg-dark: #0d1117;
+            --bg-panel: #161b22;
+            --bg-card: #1c2128;
+            --bg-elevated: #252c35;
+            --bg-input: #0d1117;
+            
+            /* Couleurs de texte */
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --text-accent: #00979D;
+            
+            /* Couleurs d'état */
+            --color-success: #3fb950;
+            --color-warning: #d29922;
+            --color-danger: #f85149;
+            --color-info: #58a6ff;
+            
+            /* LCD */
+            --lcd-bg: #1a3a1a;
+            --lcd-text: #33ff33;
+            --lcd-glow: rgba(51, 255, 51, 0.3);
+            
+            /* Bordures */
+            --border-default: #30363d;
+            --border-accent: #00979D;
+            
+            /* Ombres */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 20px rgba(0, 151, 157, 0.3);
+            
+            /* Polices */
+            --font-display: 'Orbitron', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-body: 'Exo 2', sans-serif;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ========================================
+           RESET & BASE
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-default);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--arduino-teal);
+        }
+
+        /* ========================================
+           FOND AVEC GRILLE TECHNIQUE
+           ======================================== */
+        .tech-background {
+            position: fixed;
+            inset: 0;
+            background: 
+                linear-gradient(90deg, rgba(0, 151, 157, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(0, 151, 157, 0.03) 1px, transparent 1px),
+                radial-gradient(ellipse at 20% 20%, rgba(0, 151, 157, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(228, 113, 40, 0.05) 0%, transparent 50%),
+                var(--bg-dark);
+            background-size: 50px 50px, 50px 50px, 100% 100%, 100% 100%, 100% 100%;
+            z-index: 0;
+        }
+
+        /* Circuit pattern */
+        .circuit-pattern {
+            position: fixed;
+            inset: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10h80v80H10z' fill='none' stroke='%2300979D' stroke-width='0.5'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%2300979D'/%3E%3Ccircle cx='90' cy='10' r='3' fill='%2300979D'/%3E%3Ccircle cx='10' cy='90' r='3' fill='%2300979D'/%3E%3Ccircle cx='90' cy='90' r='3' fill='%2300979D'/%3E%3Cpath d='M50 10v30M50 60v30M10 50h30M60 50h30' stroke='%2300979D' stroke-width='0.5'/%3E%3Ccircle cx='50' cy='50' r='5' fill='none' stroke='%2300979D' stroke-width='0.5'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ========================================
+           HEADER
+           ======================================== */
+        .header {
+            background: rgba(22, 27, 34, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-default);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--arduino-teal) 0%, var(--arduino-teal-dark) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-title {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.1em;
+        }
+
+        .logo-subtitle {
+            font-size: 0.65rem;
+            color: var(--arduino-teal);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.online {
+            background: var(--color-success);
+            box-shadow: 0 0 10px var(--color-success);
+        }
+
+        .status-dot.offline {
+            background: var(--color-danger);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        .header-time {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* ========================================
+           CONTENEUR PRINCIPAL
+           ======================================== */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* ========================================
+           SECTION LCD ARDUINO
+           ======================================== */
+        .lcd-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--arduino-teal);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            font-size: 1rem;
+        }
+
+        .lcd-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .lcd-btn {
+            padding: 0.4rem 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            color: var(--text-secondary);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .lcd-btn:hover {
+            border-color: var(--arduino-teal);
+            color: var(--arduino-teal);
+        }
+
+        .lcd-btn.active {
+            background: var(--arduino-teal);
+            border-color: var(--arduino-teal);
+            color: var(--bg-dark);
+        }
+
+        /* Écran LCD réaliste */
+        .lcd-container {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 
+                var(--shadow-lg),
+                inset 0 2px 4px rgba(255, 255, 255, 0.05);
+            border: 3px solid #1a1a1a;
+            position: relative;
+        }
+
+        .lcd-container::before {
+            content: 'LCD 20x4';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-dark);
+            padding: 0 0.5rem;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .lcd-screws {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle at 30% 30%, #555, #222);
+            border-radius: 50%;
+            border: 1px solid #111;
+        }
+
+        .lcd-screws.top-left { top: 8px; left: 8px; }
+        .lcd-screws.top-right { top: 8px; right: 8px; }
+        .lcd-screws.bottom-left { bottom: 8px; left: 8px; }
+        .lcd-screws.bottom-right { bottom: 8px; right: 8px; }
+
+        .lcd-screen {
+            background: var(--lcd-bg);
+            border-radius: 6px;
+            padding: 1rem;
+            box-shadow: 
+                inset 0 0 30px rgba(0, 0, 0, 0.5),
+                0 0 20px var(--lcd-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lcd-screen::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                transparent 0%,
+                rgba(0, 0, 0, 0.03) 50%,
+                transparent 50%,
+                rgba(0, 0, 0, 0.03) 100%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .lcd-content {
+            font-family: var(--font-mono);
+            font-size: clamp(0.9rem, 3vw, 1.4rem);
+            color: var(--lcd-text);
+            text-shadow: 0 0 10px var(--lcd-glow);
+            line-height: 1.8;
+            white-space: pre;
+            letter-spacing: 0.15em;
+        }
+
+        .lcd-cursor {
+            display: inline-block;
+            width: 0.8em;
+            height: 1.2em;
+            background: var(--lcd-text);
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* ========================================
+           CARTES CAPTEURS
+           ======================================== */
+        .sensors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .sensor-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-smooth);
+        }
+
+        .sensor-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--sensor-color, var(--arduino-teal));
+        }
+
+        .sensor-card:hover {
+            border-color: var(--sensor-color, var(--arduino-teal));
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sensor-card.temperature { --sensor-color: #f85149; }
+        .sensor-card.humidity { --sensor-color: #58a6ff; }
+        .sensor-card.pressure { --sensor-color: #d29922; }
+        .sensor-card.light { --sensor-color: #f0c000; }
+
+        .sensor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .sensor-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 151, 157, 0.1);
+            border: 1px solid var(--sensor-color, var(--arduino-teal));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .sensor-chip {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .sensor-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .sensor-value {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .sensor-value .unit {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-left: 0.25rem;
+        }
+
+        .sensor-range {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .sensor-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .sensor-bar-fill {
+            height: 100%;
+            background: var(--sensor-color, var(--arduino-teal));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--sensor-color, var(--arduino-teal));
+        }
+
+        .sensor-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-default);
+        }
+
+        .sensor-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+        }
+
+        .sensor-trend.up { color: var(--color-success); }
+        .sensor-trend.down { color: var(--color-danger); }
+        .sensor-trend.stable { color: var(--text-muted); }
+
+        .sensor-minmax {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+        }
+
+        .sensor-minmax span {
+            color: var(--text-muted);
+        }
+
+        .sensor-minmax .value {
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        /* ========================================
+           JAUGE CIRCULAIRE
+           ======================================== */
+        .gauge-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1rem;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: var(--bg-elevated);
+            stroke-width: 10;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: var(--sensor-color, var(--arduino-teal));
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+            filter: drop-shadow(0 0 6px var(--sensor-color, var(--arduino-teal)));
+        }
+
+        .gauge-value {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-number {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .gauge-unit {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ========================================
+           GRAPHIQUES
+           ======================================== */
+        .charts-section {
+            margin-bottom: 2rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .chart-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .chart-title {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-period {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .period-btn {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.7rem;
+            background: transparent;
+            border: 1px solid var(--border-default);
+            color: var(--text-muted);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .period-btn:hover,
+        .period-btn.active {
+            background: var(--arduino-teal);
+            border-color: var(--arduino-teal);
+            color: var(--bg-dark);
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+
+        /* ========================================
+           DONNÉES & HISTORIQUE
+           ======================================== */
+        .data-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .data-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .data-title {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--arduino-teal);
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.6rem 0.5rem;
+            text-align: left;
+            font-size: 0.8rem;
+            border-bottom: 1px solid var(--border-default);
+        }
+
+        .data-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.7rem;
+        }
+
+        .data-table td {
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+        }
+
+        .data-table tr:hover td {
+            background: var(--bg-elevated);
+        }
+
+        .data-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .data-btn {
+            flex: 1;
+            padding: 0.6rem;
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-default);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .data-btn:hover {
+            border-color: var(--arduino-teal);
+            color: var(--arduino-teal);
+        }
+
+        .data-btn.primary {
+            background: var(--arduino-teal);
+            border-color: var(--arduino-teal);
+            color: var(--bg-dark);
+        }
+
+        .data-btn.primary:hover {
+            background: var(--arduino-teal-light);
+        }
+
+        /* ========================================
+           SCHÉMA DE CÂBLAGE
+           ======================================== */
+        .wiring-section {
+            margin-bottom: 2rem;
+        }
+
+        .wiring-diagram {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .arduino-board {
+            background: var(--arduino-teal-dark);
+            border-radius: 8px;
+            padding: 1.5rem;
+            position: relative;
+            min-height: 300px;
+        }
+
+        .arduino-board::before {
+            content: 'ARDUINO UNO';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 0.15em;
+        }
+
+        .board-chip {
+            width: 60px;
+            height: 40px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .pin-row {
+            display: flex;
+            gap: 4px;
+            position: absolute;
+        }
+
+        .pin-row.top {
+            top: 40px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .pin-row.bottom {
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .pin {
+            width: 12px;
+            height: 20px;
+            background: #d4a853;
+            border-radius: 2px;
+            font-size: 0.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a1a1a;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .pin:hover {
+            background: #f0d090;
+            transform: scale(1.1);
+        }
+
+        .pin.active {
+            background: var(--color-success);
+            box-shadow: 0 0 8px var(--color-success);
+        }
+
+        .pin.vcc { background: #f85149; }
+        .pin.gnd { background: #1a1a1a; border: 1px solid #444; }
+
+        .wiring-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .legend-color.red { background: #f85149; }
+        .legend-color.black { background: #1a1a1a; border: 1px solid #444; }
+        .legend-color.yellow { background: #f0c000; }
+        .legend-color.blue { background: #58a6ff; }
+        .legend-color.green { background: #3fb950; }
+        .legend-color.orange { background: #e47128; }
+
+        .legend-text {
+            flex: 1;
+        }
+
+        .legend-pin {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ========================================
+           CODE ARDUINO
+           ======================================== */
+        .code-section {
+            margin-bottom: 2rem;
+        }
+
+        .code-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-default);
+        }
+
+        .code-filename {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        .code-filename i {
+            color: var(--arduino-teal);
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .code-btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            color: var(--text-secondary);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .code-btn:hover {
+            border-color: var(--arduino-teal);
+            color: var(--arduino-teal);
+        }
+
+        .code-body {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .code-content {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.7;
+            padding: 1rem 0;
+            counter-reset: line;
+        }
+
+        .code-line {
+            display: flex;
+            padding: 0 1rem;
+        }
+
+        .code-line:hover {
+            background: rgba(0, 151, 157, 0.05);
+        }
+
+        .line-number {
+            width: 40px;
+            color: var(--text-muted);
+            text-align: right;
+            padding-right: 1rem;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .line-content {
+            flex: 1;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        /* Coloration syntaxique */
+        .keyword { color: #ff7b72; }
+        .type { color: #79c0ff; }
+        .function { color: #d2a8ff; }
+        .string { color: #a5d6ff; }
+        .number { color: #79c0ff; }
+        .comment { color: #8b949e; font-style: italic; }
+        .preprocessor { color: #ff7b72; }
+        .variable { color: #ffa657; }
+
+        /* ========================================
+           ALERTES & SEUILS
+           ======================================== */
+        .alerts-section {
+            margin-bottom: 2rem;
+        }
+
+        .alerts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .alert-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-card.warning {
+            border-color: var(--color-warning);
+            background: rgba(210, 153, 34, 0.1);
+        }
+
+        .alert-card.danger {
+            border-color: var(--color-danger);
+            background: rgba(248, 81, 73, 0.1);
+        }
+
+        .alert-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .alert-card.warning .alert-icon {
+            background: rgba(210, 153, 34, 0.2);
+            color: var(--color-warning);
+        }
+
+        .alert-card.danger .alert-icon {
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--color-danger);
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .alert-message {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .alert-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ========================================
+           PARAMÈTRES
+           ======================================== */
+        .settings-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .setting-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .setting-input {
+            padding: 0.6rem 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-default);
+            color: var(--text-primary);
+            border-radius: 6px;
+            outline: none;
+            transition: border-color var(--transition-fast);
+        }
+
+        .setting-input:focus {
+            border-color: var(--arduino-teal);
+        }
+
+        .setting-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .setting-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .toggle-switch.active {
+            background: var(--arduino-teal);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            transition: transform var(--transition-fast);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        /* ========================================
+           FOOTER
+           ======================================== */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-default);
+            margin-top: 2rem;
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-text a {
+            color: var(--arduino-teal);
+            text-decoration: none;
+        }
+
+        .footer-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* ========================================
+           COMPOSANTS LIST
+           ======================================== */
+        .components-list {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .component-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-default);
+        }
+
+        .component-item:last-child {
+            border-bottom: none;
+        }
+
+        .component-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .component-info {
+            flex: 1;
+        }
+
+        .component-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .component-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .component-qty {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--arduino-teal);
+            background: var(--bg-elevated);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* ========================================
+           TOAST NOTIFICATIONS
+           ======================================== */
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+            max-width: 350px;
+        }
+
+        .toast.success {
+            border-color: var(--color-success);
+        }
+
+        .toast.warning {
+            border-color: var(--color-warning);
+        }
+
+        .toast.error {
+            border-color: var(--color-danger);
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+        }
+
+        .toast.success .toast-icon { color: var(--color-success); }
+        .toast.warning .toast-icon { color: var(--color-warning); }
+        .toast.error .toast-icon { color: var(--color-danger); }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ========================================
+           RESPONSIVE
+           ======================================== */
+        @media (max-width: 1024px) {
+            .data-section {
+                grid-template-columns: 1fr;
+            }
+
+            .wiring-diagram {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            html {
+                font-size: 14px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .sensors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 180px;
+            }
+
+            .code-body {
+                max-height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            html {
+                font-size: 12px;
+            }
+
+            .lcd-content {
+                font-size: 0.8rem;
+            }
+
+            .sensor-value {
+                font-size: 2rem;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .alerts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .header-status {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .lcd-controls {
+                flex-wrap: wrap;
+            }
+
+            .chart-period {
+                display: none;
+            }
+        }
+
+        @media (max-width: 200px) {
+            .header {
+                display: none;
+            }
+
+            .section-header {
+                flex-direction: column;
+            }
+
+            .sensor-card {
+                padding: 0.75rem;
+            }
+
+            .gauge-container {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        @media (max-width: 100px) {
+            .lcd-section,
+            .charts-section,
+            .wiring-section,
+            .code-section,
+            .alerts-section,
+            .settings-panel,
+            .components-list,
+            .footer {
+                display: none;
+            }
+
+            .sensors-grid {
+                gap: 0.5rem;
+            }
+
+            .sensor-card {
+                padding: 0.5rem;
+            }
+
+            .sensor-header,
+            .sensor-footer,
+            .sensor-range {
+                display: none;
+            }
+
+            .sensor-value {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== FOND TECHNIQUE ==================== -->
+    <div class="tech-background"></div>
+    <div class="circuit-pattern"></div>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🌡️</div>
+                <div class="logo-text">
+                    <span class="logo-title">WeatherNode</span>
+                    <span class="logo-subtitle">Station Météo Arduino</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="connection-status">
+                    <span class="status-dot online" id="statusDot"></span>
+                    <span id="statusText">Connecté</span>
+                </div>
+                <div class="header-time">
+                    <i class="bi bi-clock"></i>
+                    <span id="currentTime">--:--:--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENEUR PRINCIPAL ==================== -->
+    <main class="main-container">
+
+        <!-- ========== SECTION LCD ========== -->
+        <section class="lcd-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-display"></i>
+                    Écran LCD 20x4
+                </h2>
+                <div class="lcd-controls">
+                    <button class="lcd-btn active" onclick="setLcdMode('weather')">Météo</button>
+                    <button class="lcd-btn" onclick="setLcdMode('stats')">Stats</button>
+                    <button class="lcd-btn" onclick="setLcdMode('graph')">Graph</button>
+                    <button class="lcd-btn" onclick="setLcdMode('ip')">IP</button>
+                </div>
+            </div>
+            <div class="lcd-container">
+                <div class="lcd-screws top-left"></div>
+                <div class="lcd-screws top-right"></div>
+                <div class="lcd-screws bottom-left"></div>
+                <div class="lcd-screws bottom-right"></div>
+                <div class="lcd-screen">
+                    <div class="lcd-content" id="lcdContent">
+==== WEATHERNODE ====
+Temp: 23.5°C   H:67%
+Pression: 1013.25 hPa
+Mise à jour: 12:34:56</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== CARTES CAPTEURS ========== -->
+        <section class="sensors-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-cpu"></i>
+                    Capteurs en temps réel
+                </h2>
+            </div>
+            <div class="sensors-grid">
+                <!-- Température -->
+                <div class="sensor-card temperature">
+                    <div class="sensor-header">
+                        <div class="sensor-icon">🌡️</div>
+                        <span class="sensor-chip">DHT22</span>
+                    </div>
+                    <div class="sensor-label">Température</div>
+                    <div class="sensor-value">
+                        <span id="tempValue">23.5</span>
+                        <span class="unit">°C</span>
+                    </div>
+                    <div class="sensor-range">
+                        <span>-40°C</span>
+                        <span>+80°C</span>
+                    </div>
+                    <div class="sensor-bar">
+                        <div class="sensor-bar-fill" id="tempBar" style="width: 53%;"></div>
+                    </div>
+                    <div class="sensor-footer">
+                        <div class="sensor-trend up" id="tempTrend">
+                            <i class="bi bi-arrow-up"></i>
+                            <span>+0.3°C</span>
+                        </div>
+                        <div class="sensor-minmax">
+                            <div><span>Min:</span> <span class="value" id="tempMin">18.2°C</span></div>
+                            <div><span>Max:</span> <span class="value" id="tempMax">26.8°C</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Humidité -->
+                <div class="sensor-card humidity">
+                    <div class="sensor-header">
+                        <div class="sensor-icon">💧</div>
+                        <span class="sensor-chip">DHT22</span>
+                    </div>
+                    <div class="sensor-label">Humidité</div>
+                    <div class="sensor-value">
+                        <span id="humValue">67</span>
+                        <span class="unit">%</span>
+                    </div>
+                    <div class="sensor-range">
+                        <span>0%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="sensor-bar">
+                        <div class="sensor-bar-fill" id="humBar" style="width: 67%;"></div>
+                    </div>
+                    <div class="sensor-footer">
+                        <div class="sensor-trend down" id="humTrend">
+                            <i class="bi bi-arrow-down"></i>
+                            <span>-2%</span>
+                        </div>
+                        <div class="sensor-minmax">
+                            <div><span>Min:</span> <span class="value" id="humMin">45%</span></div>
+                            <div><span>Max:</span> <span class="value" id="humMax">82%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pression -->
+                <div class="sensor-card pressure">
+                    <div class="sensor-header">
+                        <div class="sensor-icon">🔵</div>
+                        <span class="sensor-chip">BMP280</span>
+                    </div>
+                    <div class="sensor-label">Pression atmosphérique</div>
+                    <div class="sensor-value">
+                        <span id="pressValue">1013.25</span>
+                        <span class="unit">hPa</span>
+                    </div>
+                    <div class="sensor-range">
+                        <span>950 hPa</span>
+                        <span>1050 hPa</span>
+                    </div>
+                    <div class="sensor-bar">
+                        <div class="sensor-bar-fill" id="pressBar" style="width: 63%;"></div>
+                    </div>
+                    <div class="sensor-footer">
+                        <div class="sensor-trend stable" id="pressTrend">
+                            <i class="bi bi-arrow-right"></i>
+                            <span>Stable</span>
+                        </div>
+                        <div class="sensor-minmax">
+                            <div><span>Min:</span> <span class="value" id="pressMin">1008 hPa</span></div>
+                            <div><span>Max:</span> <span class="value" id="pressMax">1018 hPa</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Luminosité -->
+                <div class="sensor-card light">
+                    <div class="sensor-header">
+                        <div class="sensor-icon">☀️</div>
+                        <span class="sensor-chip">LDR</span>
+                    </div>
+                    <div class="sensor-label">Luminosité</div>
+                    <div class="sensor-value">
+                        <span id="lightValue">756</span>
+                        <span class="unit">lux</span>
+                    </div>
+                    <div class="sensor-range">
+                        <span>0 lux</span>
+                        <span>1024 lux</span>
+                    </div>
+                    <div class="sensor-bar">
+                        <div class="sensor-bar-fill" id="lightBar" style="width: 74%;"></div>
+                    </div>
+                    <div class="sensor-footer">
+                        <div class="sensor-trend up" id="lightTrend">
+                            <i class="bi bi-arrow-up"></i>
+                            <span>+120 lux</span>
+                        </div>
+                        <div class="sensor-minmax">
+                            <div><span>Min:</span> <span class="value" id="lightMin">12 lux</span></div>
+                            <div><span>Max:</span> <span class="value" id="lightMax">945 lux</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== GRAPHIQUES ========== -->
+        <section class="charts-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-graph-up"></i>
+                    Historique des mesures
+                </h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <span class="chart-title">🌡️ Température (°C)</span>
+                        <div class="chart-period">
+                            <button class="period-btn" data-period="1h">1H</button>
+                            <button class="period-btn active" data-period="6h">6H</button>
+                            <button class="period-btn" data-period="24h">24H</button>
+                            <button class="period-btn" data-period="7d">7J</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <span class="chart-title">💧 Humidité (%)</span>
+                        <div class="chart-period">
+                            <button class="period-btn" data-period="1h">1H</button>
+                            <button class="period-btn active" data-period="6h">6H</button>
+                            <button class="period-btn" data-period="24h">24H</button>
+                            <button class="period-btn" data-period="7d">7J</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="humChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== DONNÉES & HISTORIQUE ========== -->
+        <section class="data-section">
+            <div class="data-panel">
+                <h3 class="data-title">
+                    <i class="bi bi-database"></i>
+                    Dernières mesures
+                </h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Heure</th>
+                            <th>Temp</th>
+                            <th>Hum</th>
+                            <th>Press</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <!-- Généré par JavaScript -->
+                    </tbody>
+                </table>
+                <div class="data-actions">
+                    <button class="data-btn" onclick="exportCSV()">
+                        <i class="bi bi-download"></i>
+                        Export CSV
+                    </button>
+                    <button class="data-btn" onclick="clearData()">
+                        <i class="bi bi-trash"></i>
+                        Effacer
+                    </button>
+                </div>
+            </div>
+            <div class="data-panel">
+                <h3 class="data-title">
+                    <i class="bi bi-bar-chart"></i>
+                    Statistiques journalières
+                </h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Métrique</th>
+                            <th>Min</th>
+                            <th>Moy</th>
+                            <th>Max</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🌡️ Température</td>
+                            <td>18.2°C</td>
+                            <td>22.4°C</td>
+                            <td>26.8°C</td>
+                        </tr>
+                        <tr>
+                            <td>💧 Humidité</td>
+                            <td>45%</td>
+                            <td>62%</td>
+                            <td>82%</td>
+                        </tr>
+                        <tr>
+                            <td>🔵 Pression</td>
+                            <td>1008 hPa</td>
+                            <td>1013 hPa</td>
+                            <td>1018 hPa</td>
+                        </tr>
+                        <tr>
+                            <td>☀️ Luminosité</td>
+                            <td>12 lux</td>
+                            <td>456 lux</td>
+                            <td>945 lux</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="data-actions">
+                    <button class="data-btn primary" onclick="saveSnapshot()">
+                        <i class="bi bi-camera"></i>
+                        Snapshot
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== ALERTES ========== -->
+        <section class="alerts-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-bell"></i>
+                    Alertes & Seuils
+                </h2>
+            </div>
+            <div class="alerts-grid" id="alertsGrid">
+                <div class="alert-card warning">
+                    <div class="alert-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <div class="alert-title">Humidité élevée</div>
+                        <div class="alert-message">Seuil de 80% dépassé</div>
+                    </div>
+                    <div class="alert-time">Il y a 2h</div>
+                </div>
+                <div class="alert-card">
+                    <div class="alert-icon" style="background: rgba(0, 151, 157, 0.2); color: var(--arduino-teal);">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <div class="alert-title">Système OK</div>
+                        <div class="alert-message">Tous les capteurs fonctionnels</div>
+                    </div>
+                    <div class="alert-time">Maintenant</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PARAMÈTRES ========== -->
+        <section class="settings-panel">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-gear"></i>
+                    Paramètres
+                </h2>
+            </div>
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label class="setting-label">Intervalle de mesure (sec)</label>
+                    <input type="number" class="setting-input" value="5" min="1" max="60" id="measureInterval">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Seuil température max (°C)</label>
+                    <input type="number" class="setting-input" value="30" id="tempThreshold">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Seuil humidité max (%)</label>
+                    <input type="number" class="setting-input" value="80" id="humThreshold">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Rétroéclairage LCD</label>
+                    <div class="setting-toggle">
+                        <div class="toggle-switch active" onclick="toggleSwitch(this)" id="backlightToggle"></div>
+                        <span>Activé</span>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Alertes sonores</label>
+                    <div class="setting-toggle">
+                        <div class="toggle-switch" onclick="toggleSwitch(this)" id="soundToggle"></div>
+                        <span>Désactivé</span>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Stockage SD</label>
+                    <div class="setting-toggle">
+                        <div class="toggle-switch active" onclick="toggleSwitch(this)" id="sdToggle"></div>
+                        <span>Activé</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== LISTE DES COMPOSANTS ========== -->
+        <section class="components-list">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-box-seam"></i>
+                    Composants requis
+                </h2>
+            </div>
+            <div class="component-item">
+                <div class="component-icon">🔌</div>
+                <div class="component-info">
+                    <div class="component-name">Arduino Uno R3</div>
+                    <div class="component-desc">Microcontrôleur ATmega328P</div>
+                </div>
+                <span class="component-qty">×1</span>
+            </div>
+            <div class="component-item">
+                <div class="component-icon">🌡️</div>
+                <div class="component-info">
+                    <div class="component-name">DHT22 / AM2302</div>
+                    <div class="component-desc">Capteur température & humidité</div>
+                </div>
+                <span class="component-qty">×1</span>
+            </div>
+            <div class="component-item">
+                <div class="component-icon">🔵</div>
+                <div class="component-info">
+                    <div class="component-name">BMP280</div>
+                    <div class="component-desc">Capteur pression barométrique</div>
+                </div>
+                <span class="component-qty">×1</span>
+            </div>
+            <div class="component-item">
+                <div class="component-icon">📺</div>
+                <div class="component-info">
+                    <div class="component-name">LCD 20x4 I2C</div>
+                    <div class="component-desc">Écran avec module I2C PCF8574</div>
+                </div>
+                <span class="component-qty">×1</span>
+            </div>
+            <div class="component-item">
+                <div class="component-icon">💡</div>
+                <div class="component-info">
+                    <div class="component-name">Photorésistance LDR</div>
+                    <div class="component-desc">Capteur de luminosité</div>
+                </div>
+                <span class="component-qty">×1</span>
+            </div>
+            <div class="component-item">
+                <div class="component-icon">💾</div>
+                <div class="component-info">
+                    <div class="component-name">Module carte SD</div>
+                    <div class="component-desc">Stockage des données</div>
+                </div>
+                <span class="component-qty">×1</span>
+            </div>
+            <div class="component-item">
+                <div class="component-icon">🔧</div>
+                <div class="component-info">
+                    <div class="component-name">Résistances & Câbles</div>
+                    <div class="component-desc">10kΩ pour DHT22, câbles Dupont</div>
+                </div>
+                <span class="component-qty">Kit</span>
+            </div>
+        </section>
+
+        <!-- ========== CODE ARDUINO ========== -->
+        <section class="code-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-code-slash"></i>
+                    Code Arduino
+                </h2>
+            </div>
+            <div class="code-container">
+                <div class="code-header">
+                    <div class="code-filename">
+                        <i class="bi bi-file-earmark-code"></i>
+                        WeatherStation.ino
+                    </div>
+                    <div class="code-actions">
+                        <button class="code-btn" onclick="copyCode()">
+                            <i class="bi bi-clipboard"></i>
+                            Copier
+                        </button>
+                        <button class="code-btn" onclick="downloadCode()">
+                            <i class="bi bi-download"></i>
+                            Télécharger
+                        </button>
+                    </div>
+                </div>
+                <div class="code-body">
+                    <div class="code-content" id="codeContent">
+                        <!-- Généré par JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== FOOTER ========== -->
+        <footer class="footer">
+            <p class="footer-text">
+                Station Météo Arduino • WeatherNode v1.0<br>
+                Créé pour <a href="#">MODE 83</a> - Formation REMN
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // ==========================================
+        // DONNÉES SIMULÉES
+        // ==========================================
+        let sensorData = {
+            temperature: 23.5,
+            humidity: 67,
+            pressure: 1013.25,
+            light: 756
+        };
+
+        let historicalData = {
+            temperature: [],
+            humidity: [],
+            labels: []
+        };
+
+        let measurementLog = [];
+        let charts = {};
+
+        // ==========================================
+        // INITIALISATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            generateHistoricalData();
+            initCharts();
+            generateDataTable();
+            generateArduinoCode();
+
+            // Simulation des mises à jour
+            setInterval(updateSensors, 5000);
+        });
+
+        // ==========================================
+        // HORLOGE
+        // ==========================================
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('fr-FR');
+            document.getElementById('currentTime').textContent = timeStr;
+        }
+
+        // ==========================================
+        // MISE À JOUR DES CAPTEURS
+        // ==========================================
+        function updateSensors() {
+            // Simulation de variations
+            sensorData.temperature += (Math.random() - 0.5) * 0.5;
+            sensorData.humidity += (Math.random() - 0.5) * 2;
+            sensorData.pressure += (Math.random() - 0.5) * 0.5;
+            sensorData.light += (Math.random() - 0.5) * 50;
+
+            // Limites
+            sensorData.temperature = Math.max(-10, Math.min(45, sensorData.temperature));
+            sensorData.humidity = Math.max(0, Math.min(100, sensorData.humidity));
+            sensorData.pressure = Math.max(950, Math.min(1050, sensorData.pressure));
+            sensorData.light = Math.max(0, Math.min(1024, sensorData.light));
+
+            // Mise à jour affichage
+            document.getElementById('tempValue').textContent = sensorData.temperature.toFixed(1);
+            document.getElementById('humValue').textContent = Math.round(sensorData.humidity);
+            document.getElementById('pressValue').textContent = sensorData.pressure.toFixed(2);
+            document.getElementById('lightValue').textContent = Math.round(sensorData.light);
+
+            // Barres de progression
+            const tempPercent = ((sensorData.temperature + 40) / 120) * 100;
+            document.getElementById('tempBar').style.width = tempPercent + '%';
+            document.getElementById('humBar').style.width = sensorData.humidity + '%';
+            const pressPercent = ((sensorData.pressure - 950) / 100) * 100;
+            document.getElementById('pressBar').style.width = pressPercent + '%';
+            document.getElementById('lightBar').style.width = (sensorData.light / 1024) * 100 + '%';
+
+            // Mise à jour LCD
+            updateLCD();
+
+            // Ajout aux graphiques
+            updateCharts();
+
+            // Log
+            addMeasurement();
+        }
+
+        // ==========================================
+        // ÉCRAN LCD
+        // ==========================================
+        let lcdMode = 'weather';
+
+        function setLcdMode(mode) {
+            lcdMode = mode;
+            document.querySelectorAll('.lcd-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(mode));
+            });
+            updateLCD();
+        }
+
+        function updateLCD() {
+            const lcd = document.getElementById('lcdContent');
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('fr-FR');
+
+            switch(lcdMode) {
+                case 'weather':
+                    lcd.textContent = 
+`==== WEATHERNODE ====
+Temp: ${sensorData.temperature.toFixed(1)}°C   H:${Math.round(sensorData.humidity)}%
+Pression: ${sensorData.pressure.toFixed(2)} hPa
+Mise à jour: ${timeStr}`;
+                    break;
+                case 'stats':
+                    lcd.textContent = 
+`---- STATISTIQUES ---
+Temp  Min:18.2 Max:26.8
+Humid Min:45%  Max:82%
+Press Min:1008 Max:1018`;
+                    break;
+                case 'graph':
+                    const bars = '█'.repeat(Math.round(sensorData.temperature / 5));
+                    const humBars = '█'.repeat(Math.round(sensorData.humidity / 10));
+                    lcd.textContent = 
+`---- GRAPHIQUE ------
+T: ${bars.padEnd(10, '░')} ${sensorData.temperature.toFixed(1)}°
+H: ${humBars.padEnd(10, '░')} ${Math.round(sensorData.humidity)}%
+--------------------`;
+                    break;
+                case 'ip':
+                    lcd.textContent = 
+`---- RÉSEAU ---------
+IP: 192.168.1.${Math.floor(Math.random() * 254) + 1}
+MAC: DE:AD:BE:EF:CA:FE
+Uptime: ${Math.floor(Math.random() * 24)}h ${Math.floor(Math.random() * 60)}m`;
+                    break;
+            }
+        }
+
+        // ==========================================
+        // GRAPHIQUES
+        // ==========================================
+        function generateHistoricalData() {
+            const now = new Date();
+            for (let i = 24; i >= 0; i--) {
+                const time = new Date(now - i * 15 * 60 * 1000);
+                historicalData.labels.push(time.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+                historicalData.temperature.push(20 + Math.random() * 8);
+                historicalData.humidity.push(50 + Math.random() * 30);
+            }
+        }
+
+        function initCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(48, 54, 61, 0.5)' },
+                        ticks: { color: '#8b949e', font: { size: 10 } }
+                    },
+                    y: {
+                        grid: { color: 'rgba(48, 54, 61, 0.5)' },
+                        ticks: { color: '#8b949e', font: { size: 10 } }
+                    }
+                },
+                elements: {
+                    point: { radius: 2 },
+                    line: { tension: 0.4 }
+                }
+            };
+
+            // Graphique température
+            charts.temp = new Chart(document.getElementById('tempChart'), {
+                type: 'line',
+                data: {
+                    labels: historicalData.labels,
+                    datasets: [{
+                        data: historicalData.temperature,
+                        borderColor: '#f85149',
+                        backgroundColor: 'rgba(248, 81, 73, 0.1)',
+                        fill: true
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Graphique humidité
+            charts.hum = new Chart(document.getElementById('humChart'), {
+                type: 'line',
+                data: {
+                    labels: historicalData.labels,
+                    datasets: [{
+                        data: historicalData.humidity,
+                        borderColor: '#58a6ff',
+                        backgroundColor: 'rgba(88, 166, 255, 0.1)',
+                        fill: true
+                    }]
+                },
+                options: chartOptions
+            });
+        }
+
+        function updateCharts() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+            // Ajout des nouvelles données
+            historicalData.labels.push(timeStr);
+            historicalData.temperature.push(sensorData.temperature);
+            historicalData.humidity.push(sensorData.humidity);
+
+            // Limiter à 25 points
+            if (historicalData.labels.length > 25) {
+                historicalData.labels.shift();
+                historicalData.temperature.shift();
+                historicalData.humidity.shift();
+            }
+
+            // Mise à jour des graphiques
+            charts.temp.data.labels = historicalData.labels;
+            charts.temp.data.datasets[0].data = historicalData.temperature;
+            charts.temp.update('none');
+
+            charts.hum.data.labels = historicalData.labels;
+            charts.hum.data.datasets[0].data = historicalData.humidity;
+            charts.hum.update('none');
+        }
+
+        // ==========================================
+        // TABLEAU DE DONNÉES
+        // ==========================================
+        function addMeasurement() {
+            const now = new Date();
+            const measurement = {
+                time: now.toLocaleTimeString('fr-FR'),
+                temp: sensorData.temperature.toFixed(1),
+                hum: Math.round(sensorData.humidity),
+                press: sensorData.pressure.toFixed(1)
+            };
+
+            measurementLog.unshift(measurement);
+            if (measurementLog.length > 10) measurementLog.pop();
+
+            generateDataTable();
+        }
+
+        function generateDataTable() {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = measurementLog.map(m => `
+                <tr>
+                    <td>${m.time}</td>
+                    <td>${m.temp}°C</td>
+                    <td>${m.hum}%</td>
+                    <td>${m.press} hPa</td>
+                </tr>
+            `).join('');
+        }
+
+        // ==========================================
+        // CODE ARDUINO
+        // ==========================================
+        function generateArduinoCode() {
+            const code = `/*
+ * Station Météo Arduino - WeatherNode
+ * Composants: DHT22, BMP280, LCD 20x4 I2C, LDR, SD Card
+ * Auteur: MODE 83 - Formation REMN
+ */
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <DHT.h>
+#include <Adafruit_BMP280.h>
+#include <SPI.h>
+#include <SD.h>
+
+// ===== CONFIGURATION DES PINS =====
+#define DHTPIN 2          // Pin DATA du DHT22
+#define DHTTYPE DHT22     // Type de capteur
+#define LDR_PIN A0        // Pin analogique LDR
+#define SD_CS_PIN 10      // Pin CS de la carte SD
+
+// ===== INITIALISATION DES OBJETS =====
+LiquidCrystal_I2C lcd(0x27, 20, 4);  // Adresse I2C 0x27
+DHT dht(DHTPIN, DHTTYPE);
+Adafruit_BMP280 bmp;
+
+// ===== VARIABLES GLOBALES =====
+float temperature = 0;
+float humidity = 0;
+float pressure = 0;
+int lightLevel = 0;
+
+unsigned long lastMeasure = 0;
+const unsigned long measureInterval = 5000; // 5 secondes
+
+// ===== CARACTÈRES PERSONNALISÉS LCD =====
+byte degreeChar[8] = {
+  0b00110, 0b01001, 0b01001, 0b00110,
+  0b00000, 0b00000, 0b00000, 0b00000
+};
+
+byte dropChar[8] = {
+  0b00100, 0b00100, 0b01010, 0b01010,
+  0b10001, 0b10001, 0b10001, 0b01110
+};
+
+// ===== SETUP =====
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F("=== Station Météo WeatherNode ==="));
+  
+  // Initialisation LCD
+  lcd.init();
+  lcd.backlight();
+  lcd.createChar(0, degreeChar);
+  lcd.createChar(1, dropChar);
+  
+  lcd.setCursor(0, 0);
+  lcd.print(F("  WEATHERNODE v1.0  "));
+  lcd.setCursor(0, 1);
+  lcd.print(F("   Initialisation   "));
+  
+  // Initialisation DHT22
+  dht.begin();
+  Serial.println(F("DHT22 initialisé"));
+  lcd.setCursor(0, 2);
+  lcd.print(F("DHT22.......... [OK]"));
+  delay(500);
+  
+  // Initialisation BMP280
+  if (!bmp.begin(0x76)) {
+    Serial.println(F("Erreur BMP280!"));
+    lcd.setCursor(0, 3);
+    lcd.print(F("BMP280........ [ERR]"));
+  } else {
+    Serial.println(F("BMP280 initialisé"));
+    lcd.setCursor(0, 3);
+    lcd.print(F("BMP280......... [OK]"));
+  }
+  delay(500);
+  
+  // Configuration BMP280
+  bmp.setSampling(Adafruit_BMP280::MODE_NORMAL,
+                  Adafruit_BMP280::SAMPLING_X2,
+                  Adafruit_BMP280::SAMPLING_X16,
+                  Adafruit_BMP280::FILTER_X16,
+                  Adafruit_BMP280::STANDBY_MS_500);
+  
+  // Initialisation carte SD
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print(F("Init. carte SD..."));
+  
+  if (!SD.begin(SD_CS_PIN)) {
+    Serial.println(F("Carte SD absente"));
+    lcd.setCursor(0, 1);
+    lcd.print(F("SD Card...... [SKIP]"));
+  } else {
+    Serial.println(F("Carte SD OK"));
+    lcd.setCursor(0, 1);
+    lcd.print(F("SD Card........ [OK]"));
+  }
+  
+  delay(1500);
+  lcd.clear();
+  Serial.println(F("Système prêt!"));
+}
+
+// ===== BOUCLE PRINCIPALE =====
+void loop() {
+  unsigned long currentMillis = millis();
+  
+  if (currentMillis - lastMeasure >= measureInterval) {
+    lastMeasure = currentMillis;
+    
+    // Lecture des capteurs
+    readSensors();
+    
+    // Affichage LCD
+    updateLCD();
+    
+    // Envoi série (pour monitoring)
+    sendSerialData();
+    
+    // Sauvegarde SD
+    logToSD();
+  }
+}
+
+// ===== LECTURE DES CAPTEURS =====
+void readSensors() {
+  // DHT22 - Température et Humidité
+  humidity = dht.readHumidity();
+  temperature = dht.readTemperature();
+  
+  // Vérification erreurs DHT
+  if (isnan(humidity) || isnan(temperature)) {
+    Serial.println(F("Erreur lecture DHT!"));
+    return;
+  }
+  
+  // BMP280 - Pression
+  pressure = bmp.readPressure() / 100.0F; // Conversion en hPa
+  
+  // LDR - Luminosité
+  lightLevel = analogRead(LDR_PIN);
+}
+
+// ===== AFFICHAGE LCD =====
+void updateLCD() {
+  // Ligne 1 - Titre
+  lcd.setCursor(0, 0);
+  lcd.print(F("==== WEATHERNODE ===="));
+  
+  // Ligne 2 - Température et Humidité
+  lcd.setCursor(0, 1);
+  lcd.print(F("Temp: "));
+  lcd.print(temperature, 1);
+  lcd.write(byte(0)); // Caractère degré
+  lcd.print(F("C   H:"));
+  lcd.print((int)humidity);
+  lcd.print(F("%"));
+  
+  // Ligne 3 - Pression
+  lcd.setCursor(0, 2);
+  lcd.print(F("Pression: "));
+  lcd.print(pressure, 2);
+  lcd.print(F(" hPa"));
+  
+  // Ligne 4 - Luminosité et heure
+  lcd.setCursor(0, 3);
+  lcd.print(F("Lux: "));
+  lcd.print(lightLevel);
+  lcd.print(F("    "));
+}
+
+// ===== ENVOI DONNÉES SÉRIE =====
+void sendSerialData() {
+  Serial.print(F("TEMP:"));
+  Serial.print(temperature, 1);
+  Serial.print(F(",HUM:"));
+  Serial.print((int)humidity);
+  Serial.print(F(",PRESS:"));
+  Serial.print(pressure, 2);
+  Serial.print(F(",LIGHT:"));
+  Serial.println(lightLevel);
+}
+
+// ===== SAUVEGARDE CARTE SD =====
+void logToSD() {
+  File dataFile = SD.open("weather.csv", FILE_WRITE);
+  
+  if (dataFile) {
+    dataFile.print(millis());
+    dataFile.print(F(","));
+    dataFile.print(temperature, 1);
+    dataFile.print(F(","));
+    dataFile.print((int)humidity);
+    dataFile.print(F(","));
+    dataFile.print(pressure, 2);
+    dataFile.print(F(","));
+    dataFile.println(lightLevel);
+    dataFile.close();
+  }
+}`;
+
+            const codeLines = code.split('\n');
+            const container = document.getElementById('codeContent');
+            
+            container.innerHTML = codeLines.map((line, index) => {
+                const highlighted = highlightSyntax(line);
+                return `<div class="code-line">
+                    <span class="line-number">${index + 1}</span>
+                    <span class="line-content">${highlighted}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function highlightSyntax(line) {
+            // Préprocesseur
+            line = line.replace(/(#include|#define)/g, '<span class="preprocessor">$1</span>');
+            
+            // Commentaires
+            line = line.replace(/(\/\/.*)$/g, '<span class="comment">$1</span>');
+            line = line.replace(/(\/\*.*?\*\/)/g, '<span class="comment">$1</span>');
+            
+            // Mots-clés
+            const keywords = ['void', 'if', 'else', 'for', 'while', 'return', 'const', 'unsigned', 'long', 'byte'];
+            keywords.forEach(kw => {
+                const regex = new RegExp(`\\b(${kw})\\b`, 'g');
+                line = line.replace(regex, '<span class="keyword">$1</span>');
+            });
+            
+            // Types
+            const types = ['int', 'float', 'char', 'bool', 'String', 'File'];
+            types.forEach(t => {
+                const regex = new RegExp(`\\b(${t})\\b`, 'g');
+                line = line.replace(regex, '<span class="type">$1</span>');
+            });
+            
+            // Fonctions
+            line = line.replace(/(\w+)\s*\(/g, '<span class="function">$1</span>(');
+            
+            // Strings
+            line = line.replace(/(F?\([^)]*"[^"]*"\))/g, '<span class="string">$1</span>');
+            line = line.replace(/("[^"]*")/g, '<span class="string">$1</span>');
+            
+            // Nombres
+            line = line.replace(/\b(\d+\.?\d*)\b/g, '<span class="number">$1</span>');
+            
+            return line;
+        }
+
+        // ==========================================
+        // ACTIONS
+        // ==========================================
+        function copyCode() {
+            const code = document.getElementById('codeContent').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('success', 'Code copié dans le presse-papier!');
+            });
+        }
+
+        function downloadCode() {
+            const code = document.getElementById('codeContent').innerText;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'WeatherStation.ino';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('success', 'Fichier téléchargé!');
+        }
+
+        function exportCSV() {
+            let csv = 'Heure,Température,Humidité,Pression\n';
+            measurementLog.forEach(m => {
+                csv += `${m.time},${m.temp},${m.hum},${m.press}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'weather_data.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('success', 'Données exportées en CSV!');
+        }
+
+        function clearData() {
+            measurementLog = [];
+            generateDataTable();
+            showToast('warning', 'Données effacées');
+        }
+
+        function saveSnapshot() {
+            const snapshot = {
+                timestamp: new Date().toISOString(),
+                data: { ...sensorData }
+            };
+            localStorage.setItem('weatherSnapshot', JSON.stringify(snapshot));
+            showToast('success', 'Snapshot sauvegardé!');
+        }
+
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+            const label = element.nextElementSibling;
+            label.textContent = element.classList.contains('active') ? 'Activé' : 'Désactivé';
+        }
+
+        // ==========================================
+        // TOAST NOTIFICATIONS
+        // ==========================================
+        function showToast(type, message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = {
+                success: 'bi-check-circle-fill',
+                warning: 'bi-exclamation-triangle-fill',
+                error: 'bi-x-circle-fill'
+            };
+            
+            toast.innerHTML = `
+                <i class="toast-icon bi ${icons[type]}"></i>
+                <span class="toast-message">${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // INITIALISATION DES MESURES
+        // ==========================================
+        // Première mise à jour immédiate
+        setTimeout(() => {
+            updateSensors();
+        }, 1000);
+    </script>
+
+</body>
+</html>
